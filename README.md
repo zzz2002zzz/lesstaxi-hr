@@ -91,6 +91,24 @@ flowchart TB
   AT --> US
 ```
 
+## Screenshots
+
+### Login
+![Login page](screenshots/login.png)
+
+### Employee management
+![Employee list](screenshots/employees.png)
+
+### Employee profile
+![Employee profile](screenshots/profile.png)
+
+### Attendance (check-in and check-out)
+![Attendance page](screenshots/attendance.png)
+
+### Monthly report with CSV export
+![Monthly report](screenshots/report.png)
+
+
 ## API endpoints
 | Method and path | Access | Purpose |
 |---|---|---|
