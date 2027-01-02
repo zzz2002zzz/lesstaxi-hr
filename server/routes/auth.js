@@ -23,10 +23,28 @@ router.post("/login", async (req, res) => {
   if (typeof email !== "string" || typeof password !== "string") {
     return res.status(400).json({ message: "Email and password are required" });
   }
+  const fail = () => res.status(401).json({
+    message: "Invalid email or password. After 5 failed tries, wait 15 minutes.",
+  });
+
   const user = await User.findOne({ email: email.trim().toLowerCase() }).select("+passwordHash");
-  if (!user || !user.isActive || !(await bcrypt.compare(password, user.passwordHash))) {
-    return res.status(401).json({ message: "Invalid email or password" });
+  if (!user || !user.isActive || user.lockUntil > new Date()) return fail();
+
+  // Count the attempt first, so many requests at once can't skip the limit
+  const { failedLogins } = await User.findByIdAndUpdate(
+    user._id, { $inc: { failedLogins: 1 } }, { returnDocument: "after" }
+  );
+  const correct = failedLogins <= 5 && (await bcrypt.compare(password, user.passwordHash));
+
+  if (!correct) {
+    if (failedLogins >= 5) {
+      await User.updateOne({ _id: user._id },
+        { failedLogins: 0, lockUntil: new Date(Date.now() + 15 * 60 * 1000) });
+    }
+    return fail();
   }
+
+  await User.updateOne({ _id: user._id }, { failedLogins: 0, $unset: { lockUntil: 1 } });
   const token = jwt.sign({ id: user._id }, process.env.JWT_SECRET, { expiresIn: "8h" });
   res.cookie("token", token, { ...cookieOptions, maxAge: 8 * 60 * 60 * 1000 });
   res.json({ user: publicUser(user) });

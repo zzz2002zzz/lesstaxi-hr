@@ -12,6 +12,8 @@ const userSchema = new mongoose.Schema(
     role: { type: String, enum: ["admin", "employee"], default: "employee" },
     isActive: { type: Boolean, default: true },
     mustChangePassword: { type: Boolean, default: true },
+    failedLogins: { type: Number, default: 0 },
+    lockUntil: { type: Date },
   },
   { timestamps: true }
 );
