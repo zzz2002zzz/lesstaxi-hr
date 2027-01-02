@@ -1,4 +1,4 @@
-# LessTaxi Mini HR & Attendance System
+﻿# LessTaxi Mini HR & Attendance System
 
 **Live app:** https://lesstaxi-hr-iota.vercel.app
 **API:** https://lesstaxi-hr-api.vercel.app
@@ -52,7 +52,7 @@ Open http://localhost:3000. `API_URL` sets the backend address (default `http://
 - Open sessions are not included in totals.
 
 ## Known limitations
-- No rate limiting on login attempts.
+- Login locks per account after 5 failures; there is no per-IP limit.
 - No automated tests.
 
 ## AI tools
