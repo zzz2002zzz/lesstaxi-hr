@@ -57,3 +57,24 @@ Open http://localhost:3000. `API_URL` sets the backend address (default `http://
 
 ## AI tools
 An AI assistant was used for guidance and code during development.
+
+
+## API endpoints
+| Method and path | Access | Purpose |
+|---|---|---|
+| POST /api/auth/login, /logout | Public | Sign in and out |
+| POST /api/auth/change-password | Logged in | Change password |
+| GET /api/auth/me | Logged in | Current user |
+| GET, POST /api/employees | Admin | List/search and add |
+| GET, PUT /api/employees/:id | Admin | View and edit |
+| PATCH /api/employees/:id/deactivate | Admin | Deactivate |
+| POST /api/attendance/check-in, /check-out | Employee | Record work sessions |
+| GET /api/attendance/me | Employee | Own history |
+| GET /api/attendance/report?employee=&month= | Admin | Monthly report |
+
+## Database design
+- **User:** profile details, role, password hash, active status and login lock fields.
+- **Attendance:** references a User; stores work date, check-in, check-out and open status.
+
+## Extra feature
+- CSV export of the monthly attendance report.
