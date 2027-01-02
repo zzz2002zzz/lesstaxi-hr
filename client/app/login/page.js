@@ -7,6 +7,7 @@ export default function Login() {
   const router = useRouter();
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
+  const [show, setShow] = useState(false);
 
   async function submit(e) {
     e.preventDefault();
@@ -29,7 +30,11 @@ export default function Login() {
           <input name="email" type="email" required className="mt-1 w-full border rounded p-2" />
         </label>
         <label className="block">Password
-          <input name="password" type="password" required className="mt-1 w-full border rounded p-2" />
+          <input name="password" type={show ? "text" : "password"} required className="mt-1 w-full border rounded p-2" />
+        </label>
+        <label className="flex items-center gap-2">
+          <input type="checkbox" checked={show} onChange={(e) => setShow(e.target.checked)} />
+          Show password
         </label>
         {error && <p role="alert" className="text-red-600">{error}</p>}
         <button disabled={busy} className="w-full rounded bg-blue-600 text-white p-2 disabled:opacity-50">
