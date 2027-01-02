@@ -57,3 +57,74 @@ Open http://localhost:3000. `API_URL` sets the backend address (default `http://
 
 ## AI tools
 An AI assistant was used for guidance and code during development.
+
+## Architecture
+```mermaid
+flowchart TB
+  U["Admin / Employee<br/>(PC or phone)"]
+
+  subgraph FE["Frontend: Next.js on Vercel"]
+    P1["Login and Change Password"]
+    P2["Admin: Employees and Report"]
+    P3["Employee: Attendance"]
+  end
+
+  subgraph BE["Backend: Express REST API on Vercel"]
+    MW["JWT authentication and role check"]
+    A["Auth routes"]
+    EM["Employee routes"]
+    AT["Attendance routes"]
+  end
+
+  subgraph DB["MongoDB Atlas"]
+    US[("Users")]
+    AD[("Attendance")]
+  end
+
+  U --> FE
+  FE -->|"/api requests"| BE
+  MW --> EM
+  MW --> AT
+  A --> US
+  EM --> US
+  AT --> AD
+  AT --> US
+```
+
+## Screenshots
+
+### Login
+![Login page](screenshots/login.png)
+
+### Employee management
+![Employee list](screenshots/employees.png)
+
+### Employee profile
+![Employee profile](screenshots/profile.png)
+
+### Attendance (check-in and check-out)
+![Attendance page](screenshots/attendance.png)
+
+### Monthly report with CSV export
+![Monthly report](screenshots/report.png)
+
+
+## API endpoints
+| Method and path | Access | Purpose |
+|---|---|---|
+| POST /api/auth/login, /logout | Public | Sign in and out |
+| POST /api/auth/change-password | Logged in | Change password |
+| GET /api/auth/me | Logged in | Current user |
+| GET, POST /api/employees | Admin | List/search and add |
+| GET, PUT /api/employees/:id | Admin | View and edit |
+| PATCH /api/employees/:id/deactivate | Admin | Deactivate |
+| POST /api/attendance/check-in, /check-out | Employee | Record work sessions |
+| GET /api/attendance/me | Employee | Own history |
+| GET /api/attendance/report?employee=&month= | Admin | Monthly report |
+
+## Database design
+- **User:** profile details, role, password hash, active status and login lock fields.
+- **Attendance:** references a User; stores work date, check-in, check-out and open status.
+
+## Extra feature
+- CSV export of the monthly attendance report.
