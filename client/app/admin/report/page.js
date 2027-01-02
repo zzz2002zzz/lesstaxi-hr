@@ -5,6 +5,22 @@ import Header, { useUser } from "@/lib/Header";
 
 const time = (d) => d ? new Date(d).toLocaleTimeString("en-GB", { timeZone: "Asia/Colombo" }) : "Open";
 const hours = (m) => `${Math.floor(m / 60)}h ${m % 60}m`;
+const thisMonth = () =>
+  new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Colombo" }).format(new Date()).slice(0, 7);
+
+function downloadCsv(report) {
+  const rows = [["Date", "Check in", "Check out", "Day total"]];
+  report.days.forEach((day) =>
+    day.sessions.forEach((s) =>
+      rows.push([day.date, time(s.checkIn), time(s.checkOut), hours(day.totalMinutes)])));
+  rows.push(["Month total", "", "", hours(report.totalMinutes)]);
+  const blob = new Blob([rows.map((r) => r.join(",")).join("\n")], { type: "text/csv" });
+  const link = document.createElement("a");
+  link.href = URL.createObjectURL(blob);
+  link.download = `attendance-${report.employee.employeeId}-${report.month}.csv`;
+  link.click();
+  URL.revokeObjectURL(link.href);
+}
 
 export default function Report() {
   const user = useUser("admin");
@@ -39,13 +55,17 @@ export default function Report() {
           <option value="">Select employee</option>
           {employees.map((e) => <option key={e._id} value={e._id}>{e.fullName} ({e.employeeId})</option>)}
         </select>
-        <input name="month" type="month" required aria-label="Month" className="border rounded p-2" />
+        <input name="month" type="month" required aria-label="Month" min="2020-01"
+          defaultValue={thisMonth()} className="border rounded p-2" />
         <button className="rounded bg-blue-600 text-white px-4 py-2">Show report</button>
       </form>
       {error && <p role="alert" className="text-red-500">{error}</p>}
       {report && (
         <>
           <p className="text-lg font-bold mb-3">Month total: {hours(report.totalMinutes)}</p>
+          <button onClick={() => downloadCsv(report)} className="mb-3 rounded border px-3 py-2">
+            Download CSV
+          </button>
           {!report.days.length && <p>No attendance for this month.</p>}
           {report.days.map((day) => (
             <section key={day.date} className="border-t py-3">
