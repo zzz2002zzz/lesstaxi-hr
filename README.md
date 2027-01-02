@@ -58,6 +58,38 @@ Open http://localhost:3000. `API_URL` sets the backend address (default `http://
 ## AI tools
 An AI assistant was used for guidance and code during development.
 
+## Architecture
+```mermaid
+flowchart TB
+  U["Admin / Employee<br/>(PC or phone)"]
+
+  subgraph FE["Frontend: Next.js on Vercel"]
+    P1["Login and Change Password"]
+    P2["Admin: Employees and Report"]
+    P3["Employee: Attendance"]
+  end
+
+  subgraph BE["Backend: Express REST API on Vercel"]
+    MW["JWT authentication and role check"]
+    A["Auth routes"]
+    EM["Employee routes"]
+    AT["Attendance routes"]
+  end
+
+  subgraph DB["MongoDB Atlas"]
+    US[("Users")]
+    AD[("Attendance")]
+  end
+
+  U --> FE
+  FE -->|"/api requests"| BE
+  MW --> EM
+  MW --> AT
+  A --> US
+  EM --> US
+  AT --> AD
+  AT --> US
+```
 
 ## API endpoints
 | Method and path | Access | Purpose |
